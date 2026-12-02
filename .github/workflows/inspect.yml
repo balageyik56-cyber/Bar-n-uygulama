@@ -12,10 +12,10 @@ jobs:
         run: pip install gdown
 
       - name: Download V36 from Google Drive
-        run: |
-          gdown --id "110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
+        run: gdown "110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
 
       - name: Check ZIP contents
         run: |
           ls -lh source.zip
           unzip -l source.zip | head -100
+
