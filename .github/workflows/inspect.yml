@@ -1,5 +1,5 @@
 
-name: Inspect Little English Academy V36
+name: Little English Academy - Inspect Build
 
 on:
   workflow_dispatch:
@@ -7,15 +7,44 @@ on:
 jobs:
   inspect:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Install download tool
+      - name: Install downloader
         run: pip install gdown
 
-      - name: Download V36 from Google Drive
-        run: gdown "110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
-
-      - name: Check ZIP contents
+      - name: Download V36
         run: |
-          ls -lh source.zip
-          unzip -l source.zip | head -100
+          gdown "110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q source.zip -d project
+
+      - name: Find project root
+        run: |
+          ROOT=$(find project -type f -path '*/native/package.json' -print -quit | sed 's#/native/package.json##')
+          echo "PROJECT_ROOT=$ROOT" >> $GITHUB_ENV
+          echo "Project root: $ROOT"
+
+      - name: Inspect Expo configuration
+        run: |
+          echo "===== PACKAGE JSON ====="
+          cat "$PROJECT_ROOT/native/package.json"
+
+          echo "===== EAS JSON ====="
+          cat "$PROJECT_ROOT/native/eas.json"
+
+          echo "===== APP JSON ====="
+          cat "$PROJECT_ROOT/native/app.json"
+
+      - name: Inspect application source
+        run: |
+          echo "===== APP TSX ====="
+          sed -n '1,240p' "$PROJECT_ROOT/native/App.tsx"
+
+      - name: Inspect assets and build files
+        run: |
+          find "$PROJECT_ROOT" -maxdepth 4 -type f | sort | head -200
+
 
