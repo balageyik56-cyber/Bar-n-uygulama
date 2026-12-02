@@ -1,0 +1,49 @@
+
+name: Little English Academy - Android APK Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install downloader
+        run: pip install gdown
+
+      - name: Download V36
+        run: |
+          gdown "https://drive.google.com/uc?id=110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
+
+      - name: Extract project
+        run: unzip -q source.zip -d source
+
+      - name: Find app folder
+        run: |
+          APP_DIR=$(find source -type f -path "*/native/package.json" -print -quit | xargs dirname)
+          echo "APP_DIR=$APP_DIR" >> $GITHUB_ENV
+
+      - name: Install dependencies
+        run: |
+          cd "$APP_DIR"
+          npm install
+
+      - name: Install EAS CLI
+        run: npm install -g eas-cli
+
+      - name: Build Android APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          cd "$APP_DIR"
+          eas build --platform android --profile preview --non-interactive --wait
+
