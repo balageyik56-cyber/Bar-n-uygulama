@@ -1,0 +1,21 @@
+
+name: Inspect Little English Academy V36
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install download tool
+        run: pip install gdown
+
+      - name: Download V36 from Google Drive
+        run: |
+          gdown --id "110g8ZOPSfpfQM_D8uN9F_uq74zqhi9_l" -O source.zip
+
+      - name: Check ZIP contents
+        run: |
+          ls -lh source.zip
+          unzip -l source.zip | head -100
