@@ -29,8 +29,9 @@ jobs:
 
       - name: Find app folder
         run: |
-          APP_DIR=$(find source -type f -path "*/native/package.json" -print -quit | xargs dirname)
-          echo "APP_DIR=$APP_DIR" >> $GITHUB_ENV
+          EAS_FILE=$(find source -name eas.json -print -quit)
+          APP_DIR=$(dirname "$EAS_FILE")
+          echo "APP_DIR=$APP_DIR" >> "$GITHUB_ENV"
 
       - name: Install dependencies
         run: |
@@ -46,4 +47,21 @@ jobs:
         run: |
           cd "$APP_DIR"
           eas build --platform android --profile preview --non-interactive --wait
+
+      - name: Download APK from EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          cd "$APP_DIR"
+          eas build:list --platform android --limit 1 --json --non-interactive > build.json
+          BUILD_URL=$(node -e "console.log(require('./build.json')[0].artifacts.applicationArchiveUrl)")
+          test -n "$BUILD_URL"
+          curl -fL "$BUILD_URL" -o "$GITHUB_WORKSPACE/app-release.apk"
+
+      - name: Upload APK to GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: Little-English-Academy-APK
+          path: app-release.apk
+          if-no-files-found: error
 
